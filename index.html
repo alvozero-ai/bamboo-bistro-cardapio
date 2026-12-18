@@ -216,7 +216,7 @@ body.calmo .tile,body.calmo .prato img,body.calmo .estrela h3,body.calmo .estrel
 
 <div class="veu" id="veu" onclick="fechar()"></div>
 <div class="folha" id="fT" role="dialog" aria-modal="true"><button class="ico x" onclick="fechar()" aria-label="Fechar">✕</button><div class="k" id="tK"></div><h3 id="tT"></h3><p class="dsc" id="tD"></p><div class="ops" id="tO"></div></div>
-<div class="folha" id="fP" role="dialog" aria-modal="true"><button class="ico x" onclick="fechar()" aria-label="Fechar">✕</button><div class="k">Sua mesa</div><h3>Seu pedido</h3><div id="pL"></div><div class="tot"><span>Total</span><b id="pT">R$ 0</b></div><button class="btn" style="width:100%;justify-content:center" onclick="enviar()">Enviar para a cozinha</button></div>
+<div class="folha" id="fP" role="dialog" aria-modal="true"><button class="ico x" onclick="fechar()" aria-label="Fechar">✕</button><div class="k" id="pM">Sua mesa</div><h3>Seu pedido</h3><div id="pL"></div><label id="mesaBox" style="display:none;margin:12px 0 0;font-size:.9rem">Número da mesa <input id="mesaIn" inputmode="numeric" maxlength="3" style="width:70px;margin-left:8px;padding:6px;border-radius:8px;border:1px solid #666;background:transparent;color:inherit;font-size:1rem"></label><textarea id="pObs" rows="2" maxlength="140" placeholder="Observação (ex.: sem cebola)" style="width:100%;margin-top:12px;padding:8px;border-radius:10px;border:1px solid #555;background:transparent;color:inherit;font:inherit;font-size:.9rem;box-sizing:border-box"></textarea><div class="tot"><span>Total</span><b id="pT">R$ 0</b></div><button class="btn" id="pEnv" style="width:100%;justify-content:center" onclick="enviar()">Enviar para a cozinha</button></div>
 <div class="folha a11" id="fA" role="dialog" aria-modal="true"><button class="ico x" onclick="fechar()" aria-label="Fechar">✕</button><div class="k">Para todos</div><h3>Acessibilidade</h3>
   <button onclick="ouvirTudo()">▶ Ouvir o cardápio</button><button onclick="speechSynthesis.cancel()">■ Parar a voz</button>
   <button id="bA" aria-pressed="false" onclick="letra()">A+ Letras maiores</button><button id="bC" aria-pressed="false" onclick="alt('alto','bC')">◐ Alto contraste</button><button id="bM" aria-pressed="false" onclick="alt('calmo','bM')">≈ Menos movimento</button></div>
@@ -311,7 +311,21 @@ addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
 function abrirPed(){$('#pL').innerHTML=ped.length?ped.map((p,i)=>`<div class="pl"><div class="n">${esc(p.nome)}${p.det?`<small>${esc(p.det)}</small>`:''}</div><div class="qt"><button onclick="q(${i},-1)" aria-label="Menos">−</button>${p.q}<button onclick="q(${i},1)" aria-label="Mais">+</button></div></div>`).join(''):'<p class="dsc" style="font:italic 1.1rem var(--f)">Seu pedido ainda está vazio.</p>';
   $('#pT').textContent='R$ '+ped.reduce((s,p)=>s+p.v*p.q,0);abrir('fP')}
 function q(i,d){ped[i].q+=d;if(ped[i].q<1)ped.splice(i,1);cont();abrirPed()}
-function enviar(){if(!ped.length)return aviso('Escolha um prato primeiro');fechar();aviso('Pedido enviado · demonstração');ped.length=0;cont()}
+/* pedido vai para a impressora do restaurante (programa AUREA no computador do caixa) */
+const CANAL='https://aurea-pedidos.alvozero.workers.dev/pedido?r=bamboo';
+const MESA=(new URLSearchParams(location.search).get('mesa')||'').replace(/\D/g,'').slice(0,3);
+function mesaAtual(){return MESA||($('#mesaIn').value||'').replace(/\D/g,'').slice(0,3)}
+const _abrirPed=abrirPed;abrirPed=function(){_abrirPed();$('#pM').textContent=MESA?'Mesa '+MESA:'Sua mesa';$('#mesaBox').style.display=MESA?'none':'block'};
+let enviando=false;
+async function enviar(){if(!ped.length)return aviso('Escolha um prato primeiro');const mesa=mesaAtual();if(!mesa){$('#mesaIn').focus();return aviso('Informe o número da mesa')}
+  if(enviando)return;enviando=true;$('#pEnv').textContent='Enviando…';
+  const ag=new Date();
+  const tot=ped.reduce((s,p)=>s+p.v*p.q,0);
+  const corpo={mesa,itens:ped.map(p=>({q:p.q,nome:p.nome,det:p.det||''})),obs:($('#pObs').value||'').slice(0,140),total:tot.toLocaleString('pt-BR',{minimumFractionDigits:2})};
+  try{const r=await fetch(CANAL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo)});const j=await r.json().catch(()=>({}));if(!r.ok){aviso(j.erro?('Não enviado: '+j.erro):'Não conseguimos enviar. Chame o garçom, por favor.');return}
+    fechar();aviso('Pedido #'+j.n+' enviado para a cozinha');ped.length=0;$('#pObs').value='';cont()}
+  catch(e){aviso('Não conseguimos enviar. Chame o garçom, por favor.')}
+  finally{enviando=false;$('#pEnv').textContent='Enviar para a cozinha'}}
 /* toque: abre o prato (ingredientes + tamanhos) */
 $('#m').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const it=ITENS[b.dataset.i];falarSe(it.nome+'. '+(it.desc||''));
   $('#tK').textContent=it.cat;$('#tT').textContent=it.nome;$('#tD').textContent=it.desc;
