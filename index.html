@@ -252,7 +252,9 @@ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const FUNDO={abertura:{v:'capa'},pizzas:{v:'vinheta-pizzas'},processo:{v:'fermentacao'},forneria:{v:'bolinhas'},massas:{v:'monte-pasta'},cozinha:{i:'carne'},burgers:{i:'duplo'},drinks:{v:'tour',t:50},bar:{v:'tour',t:40},fim:{v:'encerramento'}};
 const TAGS=d=>d.replace(/\.$/,'').split(/,\s*/).map(s=>s.trim()).filter(s=>s&&!/^molho de tomate$|^mozzarella$|^azeite$|^or[ée]gano$/i.test(s)).slice(0,3);
 const ITENS=[];
-const reg=(it,g,c)=>ITENS.push({nome:it[0],desc:it[1],preco:it[2],x:it[3]||{},cols:g.cols||c.cols,cat:c.nome})-1;
+const reg=(it,g,c)=>ITENS.push({nome:it[0],desc:it[1],preco:it[2],x:it[3]||{},cols:g.cols||c.cols,cat:c.nome,cid:c.id})-1;
+/* setor que prepara: cada setor recebe a sua comanda */
+const SETOR={pizzas:'PIZZARIA',forneria:'PIZZARIA',massas:'COZINHA',cozinha:'COZINHA',burgers:'COZINHA',drinks:'BAR',bar:'BAR'};
 
 /* ---------- monta ---------- */
 let h=`<section class="cap" data-bg="abertura" id="inicio"><div><div class="k">Cucina italiana · forno a lenha</div><h2>${letras('Bamboo')}</h2><div class="k" style="color:var(--marfim);letter-spacing:.22em">fermentação lenta · 48 horas</div></div><div class="seta"></div></section>`;
@@ -325,7 +327,7 @@ const ped=[];
 function aviso(t){const a=$('#av');a.textContent=t;a.classList.add('on');clearTimeout(a._t);a._t=setTimeout(()=>a.classList.remove('on'),2600)}
 function voar(de){const r=de.getBoundingClientRect(),s=$('#sac').getBoundingClientRect(),b=document.createElement('div');b.className='voa';b.style.left=(r.left+r.width/2-35)+'px';b.style.top=(r.top+r.height/2-35)+'px';document.body.appendChild(b);
   requestAnimationFrame(()=>{b.style.transform=`translate(${s.left+20-(r.left+r.width/2)}px,${s.top+20-(r.top+r.height/2)}px) scale(.15)`;b.style.opacity='.4'});setTimeout(()=>{b.remove();$('#sac').classList.remove('pula');void $('#sac').offsetWidth;$('#sac').classList.add('pula')},800)}
-function add(nome,det,v,de){const x=ped.find(p=>p.nome===nome&&p.det===det);x?x.q++:ped.push({nome,det,v,q:1});if(de)voar(de);setTimeout(cont,de?750:0);aviso(nome+' · no pedido');navigator.vibrate&&navigator.vibrate(12)}
+function add(nome,det,v,de,s){const x=ped.find(p=>p.nome===nome&&p.det===det);x?x.q++:ped.push({nome,det,v,q:1,s:s||''});if(de)voar(de);setTimeout(cont,de?750:0);aviso(nome+' · no pedido');navigator.vibrate&&navigator.vibrate(12)}
 function cont(){const n=ped.reduce((s,p)=>s+p.q,0),b=$('#cont');b.textContent=n;b.classList.toggle('on',n>0)}
 function abrir(id){fechar(1);$('#veu').classList.add('on');$('#'+id).classList.add('on')}
 function fechar(q){$$('.folha.on').forEach(f=>f.classList.remove('on'));if(q!==1)$('#veu').classList.remove('on')}
@@ -343,7 +345,7 @@ async function enviar(){if(!ped.length)return aviso('Escolha um prato primeiro')
   if(enviando)return;enviando=true;$('#pEnv').textContent='Enviando…';
   const ag=new Date();
   const tot=ped.reduce((s,p)=>s+p.v*p.q,0);
-  const corpo={mesa,itens:ped.map(p=>({q:p.q,nome:p.nome,det:p.det||''})),obs:($('#pObs').value||'').slice(0,140),total:tot.toLocaleString('pt-BR',{minimumFractionDigits:2})};
+  const corpo={mesa,itens:ped.map(p=>({q:p.q,nome:p.nome,det:p.det||'',s:p.s||''})),obs:($('#pObs').value||'').slice(0,140),total:tot.toLocaleString('pt-BR',{minimumFractionDigits:2})};
   try{const r=await fetch(CANAL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo)});const j=await r.json().catch(()=>({}));if(!r.ok){aviso(j.erro?('Não enviado: '+j.erro):'Não conseguimos enviar. Chame o garçom, por favor.');return}
     fechar();aviso('Pedido #'+j.n+' enviado para a cozinha');ped.length=0;$('#pObs').value='';cont()}
   catch(e){aviso('Não conseguimos enviar. Chame o garçom, por favor.')}
@@ -353,7 +355,7 @@ $('#m').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)
   $('#tK').textContent=it.cat;$('#tT').textContent=it.nome;$('#tD').textContent=it.desc;
   const p=Array.isArray(it.preco)?it.preco:[it.preco],cols=Array.isArray(it.preco)?it.cols:['Adicionar'];
   $('#tO').innerHTML=p.map((v,k)=>v==null?'':`<button class="op" data-k="${k}"><span>${cols[k]}</span><b>R$ ${R(v)}</b></button>`).join('');
-  $('#tO').onclick=ev=>{const o=ev.target.closest('.op');if(!o)return;fechar();add(it.nome,Array.isArray(it.preco)?cols[o.dataset.k]:'',p[o.dataset.k],b)};
+  $('#tO').onclick=ev=>{const o=ev.target.closest('.op');if(!o)return;fechar();add(it.nome,Array.isArray(it.preco)?cols[o.dataset.k]:'',p[o.dataset.k],b,SETOR[it.cid])};
   abrir('fT')});
 
 /* ---------- monte seu prato ---------- */
@@ -368,7 +370,7 @@ $('.passos').onclick=e=>{const b=e.target.closest('button');if(b){passo=b.datase
 $('#chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const k=+c.dataset.k;
   if(passo==='comp'){sel.comp.has(k)?sel.comp.delete(k):sel.comp.add(k);chips()}else{sel[passo]=k;chips();setTimeout(()=>{passo=passo==='massa'?'molho':'comp';chips()},450)}};
 chips();
-function addMonte(){if(sel.massa==null||sel.molho==null)return aviso('Escolha a massa e o molho');add(LIST.massa[sel.massa][0],[LIST.molho[sel.molho][0],...[...sel.comp].map(k=>LIST.comp[k][0])].join(', '),tot(),$('#monte .mt .btn'))}
+function addMonte(){if(sel.massa==null||sel.molho==null)return aviso('Escolha a massa e o molho');add(LIST.massa[sel.massa][0],[LIST.molho[sel.molho][0],...[...sel.comp].map(k=>LIST.comp[k][0])].join(', '),tot(),$('#monte .mt .btn'),'COZINHA')}
 
 /* ---------- acessibilidade ---------- */
 let ouvir=false;
