@@ -495,3 +495,12 @@ const PRECO_QUEOPS={
 "Bar|Vodka|Skyy|dose": 22.0,
 "Bar|Vodka|Skyy|garrafa": 110.0
 };
+/* Monte sua massa = combo "MASSAS PERSONALIZADAS" (1000000) do Queóps: massa (1.60) + molho (1.61); extras lançados à parte. Preços do Queóps. */
+const MONTE_Q={
+ massa:[['Talharim ao ovo','150 g',35,'1.91'],['Talharim verde (espinafre)','150 g',35,'1.92'],['Tagliatelle','150 g',35,'1.93'],['Pappardelle','150 g',35,'1.94'],['Penne','150 g',39,'1.95'],['Rigatoni','150 g',39,'1.96'],
+  ['Ravioli roxo de frango','200 g',49,'1.98'],['Ravioli ao ovo de carne','200 g',49,'1.981'],['Ravioli verde de ricota e nozes','200 g',49,'1.983'],
+  ['Sorrentino de beterraba (carne de sol)','200 g',55,'1.991'],['Sorrentino verde (ricota e espinafre)','200 g',55,'1.992'],['Sorrentino ao ovo (muçarela e presunto)','200 g',55,'1.993'],
+  ['Canelone de espinafre e ricota','',55,'110.12'],['Canelone de carne, muçarela e presunto','',55,'110.13'],['Lasanha de frango e requeijão','',59,'110.14'],['Lasanha de carne, muçarela e presunto','',59,'110.15'],
+  ['Nhoque de batata','',49,'110.16'],['Nhoque de espinafre','',49,'110.17']],
+ molho:[['Manteiga, azeite e alho',15,'1.9.10'],['Pesto com nozes',35,'1.9.11'],['Pomodoro (ao sugo)',18,'1.9.12'],['Bolonhesa',25,'1.9.13'],['Funghi cremoso',28,'1.9.14'],['Quatro queijos',30,'1.9.15'],['Molho branco',18,'1.9.16'],['Pomodoro e creme',22,'1.9.17'],['Madeira com champignons',28,'1.9.18'],['Mediterrânea (atum, cebola, limão)',35,'1.9.19']],
+ comp:[['Carne moída',18,'1.9.31'],['Frango desfiado',15,'1.9.32'],['Bacon',15,'1.9.33'],['Presunto cozido',15,'1.9.34'],['Tomate seco',13,'1.9.35'],['Champignons',15,'1.9.36'],['Camarão',24,'1.9.37'],['Creme de leite',10,'1.9.38'],['Burrata de búfala',40,'1.9.39']]};

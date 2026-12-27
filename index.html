@@ -416,7 +416,8 @@ $('#sOk').onclick=()=>{const n=SAB.sel.length;if(n<2)return aviso('Escolha pelo 
 
 /* ---------- monte seu prato ---------- */
 const sel={massa:null,molho:null,comp:new Set()};let passo='massa';
-const LIST={massa:MONTE.massa.map(x=>[x[0],x[2]]),molho:MONTE.molho,comp:MONTE.comp};
+if(typeof MONTE_Q!=='undefined')Object.assign(MONTE,MONTE_Q);
+const LIST={massa:MONTE.massa.map(x=>[x[0],x[2],x[3]]),molho:MONTE.molho,comp:MONTE.comp};
 function chips(){$('#chips').innerHTML=LIST[passo].map((o,k)=>{const on=passo==='comp'?sel.comp.has(k):sel[passo]===k;return `<button class="chip ${on?'on':''}" data-k="${k}" aria-pressed="${on}" style="animation-delay:${k*.04}s">${esc(o[0])}<small>${passo==='comp'?'+':''}${o[1]}</small></button>`}).join('');
   $$('.passos button').forEach(b=>b.classList.toggle('on',b.dataset.p===passo));
   const v=$('#mV'),src='video/passo-'+(passo==='comp'?'acomp':passo)+'.mp4';if(!v.src.endsWith(src)){v.src=src;v.play().catch(()=>{})}
@@ -426,7 +427,10 @@ $('.passos').onclick=e=>{const b=e.target.closest('button');if(b){passo=b.datase
 $('#chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const k=+c.dataset.k;
   if(passo==='comp'){sel.comp.has(k)?sel.comp.delete(k):sel.comp.add(k);chips()}else{sel[passo]=k;chips();setTimeout(()=>{passo=passo==='massa'?'molho':'comp';chips()},450)}};
 chips();
-function addMonte(){if(sel.massa==null||sel.molho==null)return aviso('Escolha a massa e o molho');add(LIST.massa[sel.massa][0],[LIST.molho[sel.molho][0],...[...sel.comp].map(k=>LIST.comp[k][0])].join(', '),tot(),$('#monte .mt .btn'),'COZINHA')}
+function addMonte(){if(sel.massa==null||sel.molho==null)return aviso('Escolha a massa e o molho');
+  const M=LIST.massa[sel.massa],L=LIST.molho[sel.molho],c=(M[2]&&L[2])?'M+'+M[2]+'+'+L[2]:'';
+  add('Massa: '+M[0],'molho '+L[0],M[1]+L[1],$('#monte .mt .btn'),'COZINHA',c);
+  [...sel.comp].forEach(k=>{const x=LIST.comp[k];add('Extra na massa: '+x[0],'',x[1],null,'COZINHA',x[2]||'')})}
 
 /* ---------- acessibilidade ---------- */
 let ouvir=false;
