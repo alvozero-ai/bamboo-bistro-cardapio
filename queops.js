@@ -242,7 +242,8 @@ const COD_QUEOPS={
 "Bar|Ice|Beats Sense|": "210.0001",
 "Da Cozinha|Sobremesa|Petit Gâteau com Sorvete|": "009",
 "Bar|Vodka|Skyy|dose": "3205",
-"Bar|Vodka|Skyy|garrafa": "3206"
+"Bar|Vodka|Skyy|garrafa": "3206",
+"Massas|Sugestões da casa · na tigela de pizza|Sorrentino ao Pomodoro|": "M+1.993+1.9.12"
 };
 const PRECO_QUEOPS={
 "Pizzas|Tradicionais|Mozzarella|35 cm": 55.0,
@@ -493,7 +494,8 @@ const PRECO_QUEOPS={
 "Bar|Ice|Kovak (vários sabores)|": 10.0,
 "Da Cozinha|Sobremesa|Petit Gâteau com Sorvete|": 40.0,
 "Bar|Vodka|Skyy|dose": 22.0,
-"Bar|Vodka|Skyy|garrafa": 110.0
+"Bar|Vodka|Skyy|garrafa": 110.0,
+"Massas|Sugestões da casa · na tigela de pizza|Sorrentino ao Pomodoro|": 73.0
 };
 /* Monte sua massa = combo "MASSAS PERSONALIZADAS" (1000000) do Queóps: massa (1.60) + molho (1.61); extras lançados à parte. Preços do Queóps. */
 const MONTE_Q={
