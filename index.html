@@ -262,6 +262,10 @@ function aplicaAjustes(aj){
 })();
 </script>
 <script type="text/plain" id="principal">
+/* preço do Queóps (sistema do caixa) é o que vale: substitui o do cardápio em todo prato que tem código */
+if(typeof PRECO_QUEOPS!=='undefined')for(const c of CARDAPIO)for(const g of (c.grupos||[]))for(const it of g.itens){
+  const cl=g.cols||c.cols,k=(t)=>c.nome+'|'+g.nome+'|'+it[0]+'|'+t;
+  if(Array.isArray(it[2]))it[2]=it[2].map((v,i)=>PRECO_QUEOPS[k(cl[i])]??v);else if(PRECO_QUEOPS[k('')]!=null)it[2]=PRECO_QUEOPS[k('')]}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 /* fundo de cada seção: vídeo do Canva ou foto real com movimento */
