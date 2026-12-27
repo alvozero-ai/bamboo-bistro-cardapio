@@ -82,7 +82,7 @@ const CARDAPIO=[
   ['Batatas Fritas','150 g. Crocantes, com salada e molhos.',35],
   ['Batatas Fritas a Cavalo','300 g. Com bacon crocante, cheddar e ovos fritos, molhos caseiros.',49]]},
  {nome:'Sobremesa',itens:[
-  ['Petit Gâteau com Sorvete','Bolinho de chocolate de massa mole, servido quente com sorvete e calda.',null,{img:'p25-petit-gateau'}]]}]},
+  ['Petit Gâteau com Sorvete','Bolinho de chocolate de massa mole, servido quente com sorvete e calda.',40,{img:'p25-petit-gateau'}]]}]},
 {id:'burgers',nome:'Hambúrgueres',k:'Pão brioche · blend bovino',grupos:[
  {nome:'Clássicos & gourmet',itens:[
   ['Simple com Queijo','Brioche amanteigado, burger bovino 120 g, mozzarella, alface, tomate, molhos da casa.',55,{img:'burger'}],
