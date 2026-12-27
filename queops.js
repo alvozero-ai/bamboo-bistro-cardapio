@@ -1,4 +1,4 @@
-/* Queóps (sistema do caixa) é a fonte da verdade: código e PREÇO de cada prato (seção|grupo|prato|tamanho). Prato sem código = caixa lança à mão. */
+/* Queóps (sistema do caixa) é a fonte da verdade: código e PREÇO de cada prato (seção|grupo|prato|tamanho), conferidos no cadastro ao vivo em 27/12/2026. Prato sem código = caixa lança à mão. */
 const COD_QUEOPS={
 "Pizzas|Tradicionais|Mozzarella|35 cm": "1214",
 "Pizzas|Tradicionais|Mozzarella|45 cm GG": "1201.0001",
@@ -227,7 +227,6 @@ const COD_QUEOPS={
 "Bar|Cervejas|Stella Artois|600 ml": "2206",
 "Bar|Cervejas|Budweiser|long neck": "221001",
 "Bar|Cervejas|Budweiser|600 ml": "2211",
-"Bar|Cervejas|Brahma Chopp|long neck": "2232",
 "Bar|Cervejas|Brahma Chopp|600 ml": "22002",
 "Bar|Cervejas|Amstel|600 ml": "2239",
 "Bar|Cervejas|Original|long neck": "22000117",
@@ -483,5 +482,10 @@ const PRECO_QUEOPS={
 "Bar|Cervejas|Corona|long neck": 19.0,
 "Bar|Cervejas|Heineken / Bud Zero|long neck": 19.0,
 "Bar|Ice|Smirnoff Ice|": 17.0,
-"Bar|Ice|Beats Sense|": 15.0
+"Bar|Ice|Beats Sense|": 15.0,
+"Bar|Scotch & bourbon|Jack Daniel’s N°7 · Apple · Honey · Fire|dose": 39.0,
+"Bar|Scotch & bourbon|Jack Daniel’s N°7 · Apple · Honey · Fire|garrafa": 220.0,
+"Bar|Licores|Stock (vários sabores)|garrafa": 150.0,
+"Bar|Ice|Cabaré Ice|": 13.0,
+"Bar|Ice|Kovak (vários sabores)|": 10.0
 };
