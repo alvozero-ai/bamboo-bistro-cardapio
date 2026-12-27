@@ -239,7 +239,10 @@ const COD_QUEOPS={
 "Bar|Cervejas|Corona|long neck": "2209",
 "Bar|Cervejas|Heineken / Bud Zero|long neck": "2234",
 "Bar|Ice|Smirnoff Ice|": "210.0006",
-"Bar|Ice|Beats Sense|": "210.0001"
+"Bar|Ice|Beats Sense|": "210.0001",
+"Da Cozinha|Sobremesa|Petit Gâteau com Sorvete|": "009",
+"Bar|Vodka|Skyy|dose": "3205",
+"Bar|Vodka|Skyy|garrafa": "3206"
 };
 const PRECO_QUEOPS={
 "Pizzas|Tradicionais|Mozzarella|35 cm": 55.0,
@@ -487,5 +490,8 @@ const PRECO_QUEOPS={
 "Bar|Scotch & bourbon|Jack Daniel’s N°7 · Apple · Honey · Fire|garrafa": 220.0,
 "Bar|Licores|Stock (vários sabores)|garrafa": 150.0,
 "Bar|Ice|Cabaré Ice|": 13.0,
-"Bar|Ice|Kovak (vários sabores)|": 10.0
+"Bar|Ice|Kovak (vários sabores)|": 10.0,
+"Da Cozinha|Sobremesa|Petit Gâteau com Sorvete|": 40.0,
+"Bar|Vodka|Skyy|dose": 22.0,
+"Bar|Vodka|Skyy|garrafa": 110.0
 };
