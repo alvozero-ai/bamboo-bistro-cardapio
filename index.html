@@ -238,6 +238,7 @@ body.calmo .tile,body.calmo .prato img,body.calmo .estrela h3,body.calmo .estrel
 <div class="aviso" id="av" role="status" aria-live="polite"></div>
 
 <script src="dados.js"></script>
+<script src="queops.js"></script>
 <script>
 /* Ajustes do dono (painel): preço e pratos retirados. Se o carteiro não responder em 3 s, vale o dados.js. */
 const AJUSTES_URL='https://aurea-pedidos.alvozero.workers.dev/api/ajustes?r=bamboo';
@@ -267,7 +268,9 @@ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const FUNDO={abertura:{v:'capa'},pizzas:{v:'vinheta-pizzas'},processo:{v:'fermentacao'},forneria:{v:'bolinhas'},massas:{v:'monte-pasta'},cozinha:{i:'carne'},burgers:{i:'duplo'},drinks:{v:'tour',t:50},bar:{v:'tour',t:40},fim:{v:'encerramento'}};
 const TAGS=d=>d.replace(/\.$/,'').split(/,\s*/).map(s=>s.trim()).filter(s=>s&&!/^molho de tomate$|^mozzarella$|^azeite$|^or[ée]gano$/i.test(s)).slice(0,3);
 const ITENS=[];
-const reg=(it,g,c)=>ITENS.push({nome:it[0],desc:it[1],preco:it[2],x:it[3]||{},cols:g.cols||c.cols,cat:c.nome,cid:c.id})-1;
+const reg=(it,g,c)=>ITENS.push({nome:it[0],desc:it[1],preco:it[2],x:it[3]||{},cols:g.cols||c.cols,cat:c.nome,g:g.nome,cid:c.id})-1;
+/* código do prato no Queóps (caixa): vai junto no pedido para entrar no sistema sem confusão de nomes */
+const codQ=(it,tam)=>(typeof COD_QUEOPS!=='undefined'&&COD_QUEOPS[it.cat+'|'+it.g+'|'+it.nome+'|'+(tam||'')])||'';
 /* setor que prepara: cada setor recebe a sua comanda */
 const SETOR={pizzas:'PIZZARIA',forneria:'PIZZARIA',massas:'COZINHA',cozinha:'COZINHA',burgers:'COZINHA',drinks:'BAR',bar:'BAR'};
 
@@ -357,7 +360,7 @@ const ped=[];
 function aviso(t){const a=$('#av');a.textContent=t;a.classList.add('on');clearTimeout(a._t);a._t=setTimeout(()=>a.classList.remove('on'),2600)}
 function voar(de){const r=de.getBoundingClientRect(),s=$('#sac').getBoundingClientRect(),b=document.createElement('div');b.className='voa';b.style.left=(r.left+r.width/2-35)+'px';b.style.top=(r.top+r.height/2-35)+'px';document.body.appendChild(b);
   requestAnimationFrame(()=>{b.style.transform=`translate(${s.left+20-(r.left+r.width/2)}px,${s.top+20-(r.top+r.height/2)}px) scale(.15)`;b.style.opacity='.4'});setTimeout(()=>{b.remove();$('#sac').classList.remove('pula');void $('#sac').offsetWidth;$('#sac').classList.add('pula')},800)}
-function add(nome,det,v,de,s){const x=ped.find(p=>p.nome===nome&&p.det===det);x?x.q++:ped.push({nome,det,v,q:1,s:s||''});if(de)voar(de);setTimeout(cont,de?750:0);aviso(nome+' · no pedido');navigator.vibrate&&navigator.vibrate(12)}
+function add(nome,det,v,de,s,c){const x=ped.find(p=>p.nome===nome&&p.det===det);x?x.q++:ped.push({nome,det,v,q:1,s:s||'',c:c||''});if(de)voar(de);setTimeout(cont,de?750:0);aviso(nome+' · no pedido');navigator.vibrate&&navigator.vibrate(12)}
 function cont(){const n=ped.reduce((s,p)=>s+p.q,0),b=$('#cont');b.textContent=n;b.classList.toggle('on',n>0)}
 function abrir(id){fechar(1);$('#veu').classList.add('on');$('#'+id).classList.add('on')}
 function fechar(q){$$('.folha.on').forEach(f=>f.classList.remove('on'));if(q!==1)$('#veu').classList.remove('on')}
@@ -375,7 +378,7 @@ async function enviar(){if(!ped.length)return aviso('Escolha um prato primeiro')
   if(enviando)return;enviando=true;$('#pEnv').textContent='Enviando…';
   const ag=new Date();
   const tot=ped.reduce((s,p)=>s+p.v*p.q,0);
-  const corpo={mesa,itens:ped.map(p=>({q:p.q,nome:p.nome,det:p.det||'',s:p.s||''})),obs:($('#pObs').value||'').slice(0,140),total:tot.toLocaleString('pt-BR',{minimumFractionDigits:2})};
+  const corpo={mesa,itens:ped.map(p=>({q:p.q,nome:p.nome,det:p.det||'',s:p.s||'',c:p.c||''})),obs:($('#pObs').value||'').slice(0,140),total:tot.toLocaleString('pt-BR',{minimumFractionDigits:2})};
   try{const r=await fetch(CANAL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo)});const j=await r.json().catch(()=>({}));if(!r.ok){aviso(j.erro?('Não enviado: '+j.erro):'Não conseguimos enviar. Chame o garçom, por favor.');return}
     fechar();aviso('Pedido #'+j.n+' enviado para a cozinha');ped.length=0;$('#pObs').value='';cont()}
   catch(e){aviso('Não conseguimos enviar. Chame o garçom, por favor.')}
@@ -388,7 +391,7 @@ $('#m').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)
   const p=Array.isArray(it.preco)?it.preco:[it.preco],cols=Array.isArray(it.preco)?it.cols:['Adicionar'];
   $('#tO').innerHTML=p.map((v,k)=>v==null?'':`<button class="op" data-k="${k}"><span>${cols[k]}</span><b>R$ ${R(v)}</b></button>`).join('');
   if(it.cid==='pizzas'&&Array.isArray(it.preco))$('#tO').innerHTML+=`<button class="op mais" data-mix="1"><span>Mais sabores</span><b style="font-size:1rem">35 cm até 2 · GG até 4</b></button>`;
-  $('#tO').onclick=ev=>{const o=ev.target.closest('.op');if(!o)return;if(o.dataset.mix)return abrirSab(+b.dataset.i);fechar();add(it.nome,Array.isArray(it.preco)?cols[o.dataset.k]:'',p[o.dataset.k],b,SETOR[it.cid])};
+  $('#tO').onclick=ev=>{const o=ev.target.closest('.op');if(!o)return;if(o.dataset.mix)return abrirSab(+b.dataset.i);const tam=Array.isArray(it.preco)?cols[o.dataset.k]:'';fechar();add(it.nome,tam,p[o.dataset.k],b,SETOR[it.cid],codQ(it,tam))};
   abrir('fT')});
 
 /* ---------- pizza com mais sabores: 35 cm até 2, GG até 4; cobra-se o de maior valor ---------- */
@@ -404,7 +407,8 @@ $('#sTam').onclick=e=>{const b=e.target.closest('button');if(!b)return;SAB.t=+b.
 $('#sL').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.s,k=SAB.sel.indexOf(i);k>=0?SAB.sel.splice(k,1):SAB.sel.push(i);desSab()};
 $('#sOk').onclick=()=>{const n=SAB.sel.length;if(n<2)return aviso('Escolha pelo menos 2 sabores');
   const cols=ITENS[SAB.sel[0]].cols,v=Math.max(...SAB.sel.map(i=>ITENS[i].preco[SAB.t]));
-  fechar();add('Pizza '+n+' sabores: '+SAB.sel.map(i=>FRA[n]+' '+ITENS[i].nome).join(' / '),cols[SAB.t],v,$('#sOk'),'PIZZARIA')};
+  const cs=SAB.sel.map(i=>codQ(ITENS[i],cols[SAB.t])),c=cs.every(Boolean)?cs.join('+'):'';
+  fechar();add('Pizza '+n+' sabores: '+SAB.sel.map(i=>FRA[n]+' '+ITENS[i].nome).join(' / '),cols[SAB.t],v,$('#sOk'),'PIZZARIA',c)};
 
 /* ---------- monte seu prato ---------- */
 const sel={massa:null,molho:null,comp:new Set()};let passo='massa';
