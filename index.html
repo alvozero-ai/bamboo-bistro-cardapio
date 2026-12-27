@@ -122,6 +122,8 @@ main{position:relative;z-index:2}
 .tile.foto{grid-column:span 2;min-height:150px}
 .tile.foto img{position:absolute;right:-18px;top:50%;width:150px;transform:translateY(-50%);filter:drop-shadow(0 14px 18px rgba(0,0,0,.7));transition:transform 1.2s}
 .tile.foto.vis img{animation:gira 50s linear infinite}
+.tile.foto.fixa.vis img{animation:none}
+.tile.foto.fixa img{width:120px;max-height:120px;object-fit:contain;right:-6px}
 .tile.foto .nm,.tile.foto .pc{max-width:58%}
 .nota{text-align:center;font:italic 400 1rem var(--f);color:var(--mudo);margin-top:18px}
 
@@ -215,7 +217,8 @@ body.calmo .tile,body.calmo .prato img,body.calmo .estrela h3,body.calmo .estrel
 <main id="m"></main>
 
 <div class="veu" id="veu" onclick="fechar()"></div>
-<div class="folha" id="fT" role="dialog" aria-modal="true"><button class="ico x" onclick="fechar()" aria-label="Fechar">✕</button><div class="k" id="tK"></div><h3 id="tT"></h3><p class="dsc" id="tD"></p><div class="ops" id="tO"></div></div>
+<div class="folha" id="fT" role="dialog" aria-modal="true"><button class="ico x" onclick="fechar()" aria-label="Fechar">✕</button><img id="tI" alt="" style="display:block;width:min(240px,62%);max-height:220px;object-fit:contain;margin:-6px auto 10px;filter:drop-shadow(0 18px 22px rgba(0,0,0,.6))"><div class="k" id="tK"></div><h3 id="tT"></h3><p class="dsc" id="tD"></p><div class="ops" id="tO"></div><button class="btn" id="tR" style="width:100%;justify-content:center;margin-top:10px;display:none">Ver na mesa · realidade aumentada</button></div>
+<div id="ra" role="dialog" aria-modal="true" aria-label="Prato em 3D" style="position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 40%,#2b2118,#0b0806 75%);display:none;flex-direction:column"><button class="ico x" onclick="fecharRA()" aria-label="Fechar" style="position:absolute;top:14px;right:14px;z-index:2">✕</button><div id="raT" style="position:absolute;top:18px;left:18px;right:60px;z-index:2;font:400 1.5rem/1.1 var(--f);color:var(--marfim)"></div><div id="raBox" style="flex:1"></div><p style="text-align:center;font-size:.8rem;color:var(--mudo);margin:0 0 18px">Arraste para girar · toque em “Ver na mesa” para colocar na sua mesa (35 cm)</p></div>
 <div class="folha" id="fP" role="dialog" aria-modal="true"><button class="ico x" onclick="fechar()" aria-label="Fechar">✕</button><div class="k" id="pM">Sua mesa</div><h3>Seu pedido</h3><div id="pL"></div><label id="mesaBox" style="display:none;margin:12px 0 0;font-size:.9rem">Número da mesa <input id="mesaIn" inputmode="numeric" maxlength="3" style="width:70px;margin-left:8px;padding:6px;border-radius:8px;border:1px solid #666;background:transparent;color:inherit;font-size:1rem"></label><textarea id="pObs" rows="2" maxlength="140" placeholder="Observação (ex.: sem cebola)" style="width:100%;margin-top:12px;padding:8px;border-radius:10px;border:1px solid #555;background:transparent;color:inherit;font:inherit;font-size:.9rem;box-sizing:border-box"></textarea><div class="tot"><span>Total</span><b id="pT">R$ 0</b></div><button class="btn" id="pEnv" style="width:100%;justify-content:center" onclick="enviar()">Enviar para a cozinha</button></div>
 <div class="folha a11" id="fA" role="dialog" aria-modal="true"><button class="ico x" onclick="fechar()" aria-label="Fechar">✕</button><div class="k">Para todos</div><h3>Acessibilidade</h3>
   <button onclick="ouvirTudo()">▶ Ouvir o cardápio</button><button onclick="speechSynthesis.cancel()">■ Parar a voz</button>
@@ -256,6 +259,18 @@ const reg=(it,g,c)=>ITENS.push({nome:it[0],desc:it[1],preco:it[2],x:it[3]||{},co
 /* setor que prepara: cada setor recebe a sua comanda */
 const SETOR={pizzas:'PIZZARIA',forneria:'PIZZARIA',massas:'COZINHA',cozinha:'COZINHA',burgers:'COZINHA',drinks:'BAR',bar:'BAR'};
 
+/* ---------- RA: foto do prato -> modelo 3D escaneado (pizza na tábua, 35 cm) ---------- */
+const RA={calabresa:'calabresa','p17-calabresa':'calabresa',burrata:'burrata','p02-burrata':'burrata','p06-branca':'branca','p07-bufala-folhas':'bufala-folhas','p08-milho-bufala':'milho-bufala',
+ 'p10-meia-meia':'meia-calabresa-verde','p11-presunto-carne':'presunto-carne','p14-burrata-linguica':'burrata-linguica','p19-branca-carne-milho':'branca-carne-milho',
+ 'p20-calabresa-pimentao':'calabresa-pimentao',marguerita:'napolitana','p22-tomate-manjericao':'napolitana','p23-meio-a-meio':'meio-a-meio','p24-cereja-cebola':'cereja-cebola-roxa','p26-pizza-0749':'pizza-0749'};
+let mvOk=false;
+function verRA(i){const it=ITENS[i],m=RA[it.x.img];if(!m)return;fechar();
+  if(!mvOk){const sc=document.createElement('script');sc.type='module';sc.src='model-viewer.min.js';document.head.appendChild(sc);mvOk=true}
+  $('#raT').textContent=it.nome;
+  $('#raBox').innerHTML=`<model-viewer src="ra/${m}.glb" ios-src="ra/${m}.usdz" alt="${esc(it.nome)} em 3D" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" camera-controls touch-action="pan-y" auto-rotate camera-orbit="0deg 55deg auto" shadow-intensity="1" exposure="1.05" style="width:100%;height:100%;background:transparent"><button slot="ar-button" class="btn" style="position:absolute;bottom:16px;left:50%;transform:translateX(-50%)">Ver na mesa</button></model-viewer>`;
+  $('#ra').style.display='flex';document.body.style.overflow='hidden'}
+function fecharRA(){$('#ra').style.display='none';$('#raBox').innerHTML='';document.body.style.overflow=''}
+
 /* ---------- monta ---------- */
 let h=`<section class="cap" data-bg="abertura" id="inicio"><div><div class="k">Cucina italiana · forno a lenha</div><h2>${letras('Bamboo')}</h2><div class="k" style="color:var(--marfim);letter-spacing:.22em">fermentação lenta · 48 horas</div></div><div class="seta"></div></section>`;
 h+=fita(['Massa de fermentação lenta','Mozzarella premium importada','Molho artesanal','Forno a lenha','Desde 2021']);
@@ -266,13 +281,13 @@ CARDAPIO.forEach((c,ci)=>{
     h+=`<section class="estrela" data-bg="${c.id}"><div class="halo"></div><div class="prato ${redondo?'gira':''}"><img src="img/${it[3].img}.webp" alt="${esc(it[0])}"><div class="vapor"><i></i><i></i><i></i></div></div>
       <div class="k" style="margin-top:10px">Assinatura da casa</div><h3>${esc(it[0])}</h3><div class="vl">${Array.isArray(p)?'R$ '+R(p[0])+' <span style="color:var(--mudo)">·</span> R$ '+R(p[1]):'R$ '+R(p)}</div>
       <div class="tags">${TAGS(it[1]).map((t,k)=>`<i style="transition-delay:${1+k*.15}s">${esc(t)}</i>`).join('')}</div>
-      <div class="bts"><button class="btn" data-i="${i}">+ Pedir</button><button class="btn" onclick="aviso('Realidade aumentada · em produção')">Ver na mesa</button></div></section>`}));
+      <div class="bts"><button class="btn" data-i="${i}">+ Pedir</button>${RA[it[3].img]?`<button class="btn" onclick="verRA(${i})">Ver na mesa</button>`:''}</div></section>`}));
   if(c.id==='pizzas')h+=processo();
   if(c.monte)h+=`<div class="carta">${monte()}</div>`;
   if(c.grupos.length){h+=`<div class="carta" data-bg="${c.id}">`;
     c.grupos.forEach(g=>{h+=`<div class="gt"><span class="k">${g.nome}</span>${(g.cols||c.cols)?`<span class="k" style="color:var(--mudo)">${(g.cols||c.cols).join(' · ')}</span>`:''}</div><div class="tiles">`+
       g.itens.map(it=>{const i=(it[3]&&it[3].sig)?ITENS.findIndex(x=>x.nome===it[0]&&x.cat===c.nome):reg(it,g,c),p=it[2],img=it[3]&&it[3].img;
-        return `<button class="tile ${img?'foto':''}" data-i="${i}">${img?`<img src="img/${img}.webp" alt="" loading="lazy">`:''}<span class="nm">${esc(it[0])}</span><span class="pc">${Array.isArray(p)?p.map(v=>v==null?'':R(v)).filter(String).join('<small>/</small>'):R(p)}</span><span class="mais" aria-hidden="true">+</span></button>`}).join('')+`</div>`});
+        return `<button class="tile ${img?'foto':''} ${img&&!RA[img]&&!/calzone/.test(img)?'fixa':''}" data-i="${i}">${img?`<img src="img/${img}.webp" alt="" loading="lazy">`:''}<span class="nm">${esc(it[0])}</span><span class="pc">${Array.isArray(p)?p.map(v=>v==null?'':R(v)).filter(String).join('<small>/</small>'):(p==null?'Consulte':R(p))}</span><span class="mais" aria-hidden="true">+</span></button>`}).join('')+`</div>`});
     if(c.nota)h+=`<p class="nota">${c.nota}</p>`;h+=`</div>`}
   if(ci===1)h+=fita(['Pizza cone','Calzone dourado no forno','Doce no cone']);
   if(ci===4)h+=fita(['Gin tônica','Aperol spritz','Caipirinha Matuta','Negroni rosso','Meu drink']);
@@ -353,6 +368,8 @@ async function enviar(){if(!ped.length)return aviso('Escolha um prato primeiro')
 /* toque: abre o prato (ingredientes + tamanhos) */
 $('#m').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const it=ITENS[b.dataset.i];falarSe(it.nome+'. '+(it.desc||''));
   $('#tK').textContent=it.cat;$('#tT').textContent=it.nome;$('#tD').textContent=it.desc;
+  const fi=it.x.img;$('#tI').style.display=fi?'block':'none';if(fi)$('#tI').src='img/'+fi+'.webp';
+  $('#tR').style.display=RA[fi]?'flex':'none';$('#tR').onclick=()=>verRA(b.dataset.i);
   const p=Array.isArray(it.preco)?it.preco:[it.preco],cols=Array.isArray(it.preco)?it.cols:['Adicionar'];
   $('#tO').innerHTML=p.map((v,k)=>v==null?'':`<button class="op" data-k="${k}"><span>${cols[k]}</span><b>R$ ${R(v)}</b></button>`).join('');
   $('#tO').onclick=ev=>{const o=ev.target.closest('.op');if(!o)return;fechar();add(it.nome,Array.isArray(it.preco)?cols[o.dataset.k]:'',p[o.dataset.k],b,SETOR[it.cid])};
@@ -377,7 +394,7 @@ let ouvir=false;
 function voz(){const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('pt'));return vs.find(v=>/Luciana|Premium|Enhanced|Natural|Francisca/i.test(v.name))||vs.find(v=>v.lang==='pt-BR')||vs[0]}
 function falar(t){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';const v=voz();if(v)u.voice=v;speechSynthesis.speak(u)}
 function falarSe(t){if(ouvir)falar(t)}
-function lp(p,c){return Array.isArray(p)?p.map((v,k)=>v==null?'':c[k]+', '+v+' reais').filter(Boolean).join('; '):p+' reais'}
+function lp(p,c){return Array.isArray(p)?p.map((v,k)=>v==null?'':c[k]+', '+v+' reais').filter(Boolean).join('; '):(p==null?'preço sob consulta':p+' reais')}
 function ouvirTudo(){ouvir=true;falar('Bem-vindo ao Bamboo Bistrô Pizzas. '+CARDAPIO.filter(c=>!c.monte).map(c=>c.nome+'. '+c.grupos.map(g=>g.nome+'. '+g.itens.map(i=>i[0]+'. '+i[1]+' '+lp(i[2],g.cols||c.cols)).join('. ')).join(' ')).join(' '))}
 let e1=1;function letra(){e1=e1>=1.3?1:+(e1+.15).toFixed(2);document.documentElement.style.setProperty('--esc',e1);$('#bA').setAttribute('aria-pressed',e1>1)}
 function alt(c,b){const on=document.body.classList.toggle(c);$('#'+b).setAttribute('aria-pressed',on)}
